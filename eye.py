@@ -3,10 +3,10 @@ import cv2
 import pygame
 import numpy as np
 import sys
+from pathlib import Path
 
 # Settings
-VIDEO_PATH = "eye.mp4"
-COLS = 140
+VIDEO_PATH = str(Path(__file__).resolve().with_name("eye.mp4"))
 ASCII_CHARS = " .:-=+*#%@"
 
 # Initialize pygame
@@ -36,11 +36,19 @@ if not ret:
 
 h, w = frame.shape[:2]
 
-ROWS = int(COLS * h / w * CELL_W / CELL_H)
-
-screen = pygame.display.set_mode(
-    (COLS * CELL_W, ROWS * CELL_H)
+screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+screen_w, screen_h = screen.get_size()
+available_cols = screen_w // CELL_W
+available_rows = screen_h // CELL_H
+COLS = min(
+    available_cols,
+    int(available_rows * w * CELL_H / (h * CELL_W))
 )
+ROWS = int(COLS * h / w * CELL_W / CELL_H)
+COLS = max(1, COLS)
+ROWS = min(max(1, ROWS), available_rows)
+offset_x = (screen_w - COLS * CELL_W) // 2
+offset_y = (screen_h - ROWS * CELL_H) // 2
 
 pygame.display.set_caption("ASCII Video Player")
 
@@ -92,7 +100,7 @@ while running:
 
                 screen.blit(
                     text,
-                    (x * CELL_W, y * CELL_H)
+                    (offset_x + x * CELL_W, offset_y + y * CELL_H)
                 )
 
     pygame.display.flip()
